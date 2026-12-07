@@ -24,63 +24,87 @@ $casosUbicacion = [
     ["     ", false],
 ];
 
-
 $total = 0;
 $aprobadas = 0;
 $fallidas = 0;
 
-echo "Pasó las pruebas de esto:\n\n";
+echo "RESULTADOS DE LAS PRUEBAS\n\n";
 
+// Validación de nombre
 echo "--- Validación de Nombre ---\n";
+
 foreach ($casosNombre as [$entrada, $esperado]) {
+
     $total++;
+
     $obtenido = validarNombreProducto($entrada);
-    $etiquetaEntrada = ($entrada === '' || trim((string)$entrada) === '') ? "\"$entrada\"" : $entrada;
+
+    $etiquetaEntrada = ($entrada === '' || trim($entrada) === '')
+        ? '"' . $entrada . '"'
+        : $entrada;
 
     if ($obtenido === $esperado) {
         $aprobadas++;
-        echo "$etiquetaEntrada: paso\n";
+        echo "$etiquetaEntrada: APROBADO\n";
     } else {
         $fallidas++;
-        echo "$etiquetaEntrada: no paso (falló)\n";
+        echo "$etiquetaEntrada: FALLIDO\n";
     }
 }
 
+// Validación de cantidad
 echo "\n--- Validación de Cantidad ---\n";
+
 foreach ($casosCantidad as [$entrada, $esperado]) {
+
     $total++;
+
     $obtenido = validarCantidadProducto($entrada);
-    $etiquetaEntrada = is_string($entrada) ? "\"$entrada\"" : (string)$entrada;
+
+    $etiquetaEntrada = is_string($entrada)
+        ? '"' . $entrada . '"'
+        : (string) $entrada;
 
     if ($obtenido === $esperado) {
         $aprobadas++;
-        echo "$etiquetaEntrada: paso\n";
+        echo "$etiquetaEntrada: APROBADO\n";
     } else {
         $fallidas++;
-        echo "$etiquetaEntrada: no paso (falló)\n";
+        echo "$etiquetaEntrada: FALLIDO\n";
     }
 }
 
-
+// Validación de ubicación
 echo "\n--- Validación de Ubicación ---\n";
 
 foreach ($casosUbicacion as [$entrada, $esperado]) {
+
     $total++;
 
     $obtenido = validarUbicacion($entrada);
 
+    $etiquetaEntrada = '"' . $entrada . '"';
+
     if ($obtenido === $esperado) {
         $aprobadas++;
-        echo "$entrada: paso\n";
+        echo "$etiquetaEntrada: APROBADO\n";
     } else {
         $fallidas++;
-        echo "$entrada: no paso (falló)\n";
+        echo "$etiquetaEntrada: FALLIDO\n";
     }
 }
 
-
-echo "\nPruebas realizadas: $total | Aprobadas: $aprobadas | Fallidas: $fallidas\n";
+// Resumen
+echo "\n====================================\n";
+echo "RESUMEN DE PRUEBAS\n";
+echo "====================================\n";
+echo "Pruebas realizadas: $total\n";
+echo "Aprobadas: $aprobadas\n";
+echo "Fallidas: $fallidas\n";
 
 if ($fallidas > 0) {
+    echo "\nRESULTADO: EXISTEN PRUEBAS FALLIDAS\n";
     exit(1);
 }
+
+echo "\nRESULTADO: TODAS LAS PRUEBAS FUERON APROBADAS\n";

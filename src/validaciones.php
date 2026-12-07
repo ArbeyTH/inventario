@@ -4,8 +4,9 @@ function validarNombreProducto(string $nombre): bool
 {
     $nombre = trim($nombre);
 
-    return mb_strlen($nombre, 'UTF-8') >= 3
-        && mb_strlen($nombre, 'UTF-8') <= 50;
+    $longitud = mb_strlen($nombre, 'UTF-8');
+
+    return $longitud >= 3 && $longitud <= 50;
 }
 
 function validarNombre(string $nombre): bool
@@ -25,6 +26,7 @@ function validarCantidadProducto($cantidad): bool
         ['options' => ['min_range' => 0]]
     ) !== false;
 }
+
 function validarUbicacion(string $ubicacion): bool
 {
     $ubicacion = trim($ubicacion);
@@ -32,5 +34,4 @@ function validarUbicacion(string $ubicacion): bool
     $longitud = mb_strlen($ubicacion, 'UTF-8');
 
     return $longitud >= 5 && $longitud <= 20;
-        
 }

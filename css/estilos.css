@@ -23,6 +23,7 @@ body {
     background: var(--gris-fondo);
     color: var(--azul-oscuro);
     font-family: Montserrat, Arial, sans-serif;
+    line-height: 1.5;
 }
 
 .encabezado {
@@ -59,13 +60,14 @@ body {
 
 .contenedor {
     display: grid;
-    grid-template-columns: 350px 1fr;
+    grid-template-columns: 350px minmax(0, 1fr);
     gap: 24px;
     width: min(1150px, 92%);
     margin: 30px auto;
 }
 
 .tarjeta {
+    min-width: 0;
     padding: 25px;
     background: var(--blanco);
     border-radius: 16px;
@@ -96,6 +98,8 @@ input {
     padding: 12px;
     border: 1px solid #aebed0;
     border-radius: 8px;
+    background: var(--blanco);
+    color: var(--azul-oscuro);
     font: inherit;
 }
 
@@ -114,10 +118,16 @@ button {
     font: inherit;
     font-weight: 700;
     cursor: pointer;
+    transition: background 0.2s ease;
 }
 
 button:hover {
     background: var(--azul-oscuro);
+}
+
+button:focus-visible {
+    outline: 3px solid var(--turquesa);
+    outline-offset: 3px;
 }
 
 .mensaje {
@@ -137,7 +147,15 @@ button:hover {
     color: var(--rojo);
 }
 
+.titulo-listado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
 .tabla-contenedor {
+    width: 100%;
     overflow-x: auto;
 }
 
@@ -156,6 +174,7 @@ td {
 th {
     background: var(--azul-oscuro);
     color: var(--blanco);
+    white-space: nowrap;
 }
 
 tbody tr:hover {
@@ -168,6 +187,7 @@ tbody tr:hover {
     border-radius: 20px;
     font-size: 0.85rem;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .disponible {
@@ -195,5 +215,27 @@ footer {
 @media (max-width: 850px) {
     .contenedor {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .encabezado {
+        padding: 28px 15px;
+    }
+
+    .contenedor {
+        width: 94%;
+        margin: 20px auto;
+        gap: 18px;
+    }
+
+    .tarjeta {
+        padding: 18px;
+    }
+
+    th,
+    td {
+        padding: 10px;
+        font-size: 0.9rem;
     }
 }

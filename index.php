@@ -1,20 +1,30 @@
-
 <?php
 
 require_once __DIR__ . '/config/conexion.php';
 
-$consulta = $conexion->query(
-    'SELECT
-        id,
-        nombre,
-        ubicacion,
-        cantidad,
-        fecharegistro
-    FROM productos
-    ORDER BY id ASC'
-);
+try {
 
-$productos = $consulta->fetchAll(PDO::FETCH_ASSOC);
+    $consulta = $conexion->query(
+        'SELECT
+            id,
+            nombre,
+            ubicacion,
+            cantidad,
+            fecharegistro
+        FROM productos
+        ORDER BY id ASC'
+    );
+
+    $productos = $consulta->fetchAll();
+
+} catch (PDOException $e) {
+
+    error_log($e->getMessage());
+
+    $productos = [];
+    $errorConsulta = true;
+
+}
 
 $estado = $_GET['estado'] ?? '';
 
@@ -75,15 +85,33 @@ $estado = $_GET['estado'] ?? '';
                 </div>
             <?php endif; ?>
 
+            <?php if ($estado === 'nombre_invalido'): ?>
+                <div class="mensaje error">
+                    El nombre debe tener entre 3 y 50 caracteres.
+                </div>
+            <?php endif; ?>
+
             <?php if ($estado === 'cantidad_invalida'): ?>
                 <div class="mensaje error">
-                    La cantidad debe ser un número.
+                    La cantidad debe ser un número entero igual o mayor que cero.
                 </div>
             <?php endif; ?>
 
             <?php if ($estado === 'ubicacion_invalida'): ?>
                 <div class="mensaje error">
                     La ubicación debe tener entre 5 y 20 caracteres.
+                </div>
+            <?php endif; ?>
+
+            <?php if ($estado === 'error'): ?>
+                <div class="mensaje error">
+                    Ocurrió un error al registrar el producto.
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($errorConsulta)): ?>
+                <div class="mensaje error">
+                    No fue posible consultar los productos.
                 </div>
             <?php endif; ?>
 
@@ -99,7 +127,8 @@ $estado = $_GET['estado'] ?? '';
                         type="text"
                         id="nombre"
                         name="nombre"
-                        maxlength="60"
+                        minlength="3"
+                        maxlength="50"
                         placeholder="Ejemplo: Café"
                         required
                     >
@@ -134,6 +163,8 @@ $estado = $_GET['estado'] ?? '';
                         type="number"
                         id="cantidad"
                         name="cantidad"
+                        min="0"
+                        step="1"
                         placeholder="Ejemplo: 10"
                         required
                     >
@@ -147,7 +178,6 @@ $estado = $_GET['estado'] ?? '';
             </form>
 
         </section>
-
 
         <!-- LISTADO DE PRODUCTOS -->
         <section class="tarjeta listado">
@@ -195,66 +225,85 @@ $estado = $_GET['estado'] ?? '';
 
                             </tr>
 
+                        <?php else: ?>
+
+                            <?php foreach ($productos as $producto): ?>
+
+                                <tr>
+
+                                    <td>
+                                        <?php
+                                        echo htmlspecialchars(
+                                            (string) $producto['id'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        );
+                                        ?>
+                                    </td>
+
+                                    <td>
+                                        <?php
+                                        echo htmlspecialchars(
+                                            $producto['nombre'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        );
+                                        ?>
+                                    </td>
+
+                                    <td>
+                                        <?php
+                                        echo htmlspecialchars(
+                                            $producto['ubicacion'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        );
+                                        ?>
+                                    </td>
+
+                                    <td>
+                                        <?php
+                                        echo htmlspecialchars(
+                                            (string) $producto['cantidad'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        );
+                                        ?>
+                                    </td>
+
+                                    <td>
+
+                                        <?php if ((int) $producto['cantidad'] > 0): ?>
+
+                                            <span class="estado disponible">
+                                                Disponible
+                                            </span>
+
+                                        <?php else: ?>
+
+                                            <span class="estado agotado">
+                                                Sin existencia
+                                            </span>
+
+                                        <?php endif; ?>
+
+                                    </td>
+
+                                    <td>
+                                        <?php
+                                        echo htmlspecialchars(
+                                            (string) $producto['fecharegistro'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        );
+                                        ?>
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
                         <?php endif; ?>
-
-
-                        <?php foreach ($productos as $producto): ?>
-
-                            <tr>
-
-                                <td>
-                                    <?php echo $producto['id']; ?>
-                                </td>
-
-                                <td>
-                                    <?php
-                                    echo htmlspecialchars(
-                                        $producto['nombre'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    );
-                                    ?>
-                                </td>
-
-                                <td>
-                                    <?php
-                                    echo htmlspecialchars(
-                                        $producto['ubicacion'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    );
-                                    ?>
-                                </td>
-
-                                <td>
-                                    <?php echo $producto['cantidad']; ?>
-                                </td>
-
-                                <td>
-
-                                    <?php if ($producto['cantidad'] > 0): ?>
-
-                                        <span class="estado disponible">
-                                            Disponible
-                                        </span>
-
-                                    <?php else: ?>
-
-                                        <span class="estado agotado">
-                                            Sin existencia
-                                        </span>
-
-                                    <?php endif; ?>
-
-                                </td>
-
-                                <td>
-                                    <?php echo $producto['fecharegistro']; ?>
-                                </td>
-
-                            </tr>
-
-                        <?php endforeach; ?>
 
                     </tbody>
 

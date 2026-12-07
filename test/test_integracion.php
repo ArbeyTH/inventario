@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/../src/validaciones.php';
@@ -11,11 +10,10 @@ try {
     /** @var PDO $conexion */
     $conexion = require __DIR__ . '/conexion_pruebas.php';
 
-    echo "Conectado: Se conectó a la base inventarioPruebas."
+    echo "Conectado: Se conectó a la base inventariopruebas."
         . PHP_EOL;
 
     $conexion->beginTransaction();
-
 
     // ==========================================
     // PRUEBA I1: REGISTRO CON DATOS VÁLIDOS
@@ -40,16 +38,15 @@ try {
         );
 
         $consulta->execute([
-            'nombre' => $nombre,
-            'ubicacion' => $ubicacion,
-            'cantidad' => $cantidad
+            ':nombre' => $nombre,
+            ':ubicacion' => $ubicacion,
+            ':cantidad' => $cantidad
         ]);
 
         $id = $conexion->lastInsertId();
 
-        echo "Correcto: inserción realizada. ID: $id"
+        echo "CORRECTO: inserción realizada. ID: $id"
             . PHP_EOL;
-
 
         $consulta = $conexion->prepare(
             'SELECT nombre, ubicacion, cantidad
@@ -57,10 +54,9 @@ try {
              WHERE id = :id'
         );
 
-        $consulta->execute(['id' => $id]);
+        $consulta->execute([':id' => $id]);
 
         $producto = $consulta->fetch();
-
 
         if (
             $producto !== false
@@ -88,7 +84,6 @@ try {
         $codigoSalida = 1;
     }
 
-
     // ==========================================
     // PRUEBA I2: REGISTRO CON DATOS INVÁLIDOS
     // ==========================================
@@ -104,50 +99,40 @@ try {
         'SELECT COUNT(*) FROM productos'
     )->fetchColumn();
 
-
-    if (
+    $datosInvalidosRechazados =
         validarNombreProducto($nombreInvalido)
-        && validarUbicacion($ubicacionInvalida)
-        && validarCantidadProducto($cantidadInvalida)
-    ) {
+        && !validarUbicacion($ubicacionInvalida)
+        && validarCantidadProducto($cantidadInvalida);
 
-        $consulta = $conexion->prepare(
-            'INSERT INTO productos (nombre, ubicacion, cantidad)
-             VALUES (:nombre, :ubicacion, :cantidad)'
-        );
+    if ($datosInvalidosRechazados) {
 
-        $consulta->execute([
-            'nombre' => $nombreInvalido,
-            'ubicacion' => $ubicacionInvalida,
-            'cantidad' => $cantidadInvalida
-        ]);
+        echo "CORRECTO: ubicación inválida rechazada."
+            . PHP_EOL;
+
+    } else {
+
+        echo "ERROR: los datos inválidos no fueron rechazados."
+            . PHP_EOL;
+
+        $codigoSalida = 1;
     }
-
 
     $despues = (int) $conexion->query(
         'SELECT COUNT(*) FROM productos'
     )->fetchColumn();
 
-
-    if (
-        !validarUbicacion($ubicacionInvalida)
-        && $antes === $despues
-    ) {
-
-        echo "CORRECTO: ubicación inválida rechazada."
-            . PHP_EOL;
+    if ($antes === $despues) {
 
         echo "CORRECTO: no se insertó ningún registro."
             . PHP_EOL;
 
     } else {
 
-        echo "ERROR: no se rechazaron correctamente los datos."
+        echo "ERROR: se insertó un registro con datos inválidos."
             . PHP_EOL;
 
         $codigoSalida = 1;
     }
-
 
 } catch (Throwable $error) {
 

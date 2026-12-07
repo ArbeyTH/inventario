@@ -1,8 +1,11 @@
-
 name: Pruebas automatizadas - Inventario
 
 on:
   push:
+    branches:
+      - main
+      - master
+
   pull_request:
     branches:
       - main
@@ -12,7 +15,9 @@ permissions:
   contents: read
 
 jobs:
+
   pruebas:
+    name: Ejecutar pruebas automatizadas
     runs-on: ubuntu-latest
 
     services:
@@ -38,6 +43,7 @@ jobs:
       DB_PASSWORD: clave_pruebas
 
     steps:
+
       - name: Descargar código
         uses: actions/checkout@v4
 
@@ -49,7 +55,10 @@ jobs:
 
       - name: Verificar sintaxis
         run: |
+          php -l config/conexion.php
           php -l src/validaciones.php
+          php -l guardar.php
+          php -l index.php
           php -l test/test_validacion.php
           php -l test/conexion_pruebas.php
           php -l test/test_integracion.php
@@ -73,7 +82,7 @@ jobs:
   despliegue:
     name: Publicar en InfinityFree
     needs: pruebas
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
 
     concurrency:
@@ -81,6 +90,7 @@ jobs:
       cancel-in-progress: false
 
     steps:
+
       - name: Descargar código
         uses: actions/checkout@v4
 

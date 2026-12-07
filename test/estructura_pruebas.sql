@@ -1,12 +1,10 @@
-
-
 CREATE TABLE `productos` (
-    `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-    `nombre` varchar(60) NOT NULL,
-    `ubicacion` varchar(20) NOT NULL DEFAULT '',
-    `cantidad` int(11) NOT NULL,
-    `fecharegistro` timestamp NOT NULL DEFAULT current_timestamp(),
+    `id` INT(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+    `nombre` VARCHAR(50) NOT NULL,
+    `ubicacion` VARCHAR(20) NOT NULL,
+    `cantidad` INT(11) NOT NULL,
+    `fecharegistro` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1
+) ENGINE=InnoDB
 DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_unicode_ci;

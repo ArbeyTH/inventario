@@ -8,23 +8,28 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-//Obtener los datos del formulario
+// Obtener los datos del formulario
 $nombre = $_POST['nombre'] ?? '';
 $ubicacion = $_POST['ubicacion'] ?? '';
 $cantidad = $_POST['cantidad'] ?? '';
 
 // Comprobar que los datos tengan el tipo esperado
-if (!is_string($nombre) || !is_string($ubicacion) || !is_string($cantidad)) {
+if (
+    !is_string($nombre) ||
+    !is_string($ubicacion) ||
+    !is_string($cantidad)
+) {
     header('Location: index.php?estado=incompleto');
     exit;
 }
 
+// Limpiar los datos
 $nombre = trim($nombre);
 $ubicacion = trim($ubicacion);
 $cantidad = trim($cantidad);
 
 // Verificar campos vacíos
-if ($nombre === '' || $cantidad === '') {
+if ($nombre === '' || $ubicacion === '' || $cantidad === '') {
     header('Location: index.php?estado=incompleto');
     exit;
 }
@@ -34,7 +39,6 @@ if (!validarNombreProducto($nombre)) {
     header('Location: index.php?estado=nombre_invalido');
     exit;
 }
-
 
 // Validar la ubicación
 if (!validarUbicacion($ubicacion)) {
@@ -49,16 +53,26 @@ if (!validarCantidadProducto($cantidad)) {
 }
 
 // Guardar en la base de datos
-$sentencia = $conexion->prepare(
-    'INSERT INTO productos (nombre, ubicacion, cantidad)
-     VALUES (:nombre, :ubicacion, :cantidad)'
-);
+try {
 
-$sentencia->execute([
-    'nombre' => $nombre,
-    'ubicacion' => $ubicacion,
-    'cantidad' => (int) $cantidad
-]);
+    $sentencia = $conexion->prepare(
+        'INSERT INTO productos (nombre, ubicacion, cantidad)
+         VALUES (:nombre, :ubicacion, :cantidad)'
+    );
 
-header('Location: index.php?estado=guardado');
-exit;
+    $sentencia->execute([
+        ':nombre' => $nombre,
+        ':ubicacion' => $ubicacion,
+        ':cantidad' => (int) $cantidad
+    ]);
+
+    header('Location: index.php?estado=guardado');
+    exit;
+
+} catch (PDOException $e) {
+
+    error_log($e->getMessage());
+
+    header('Location: index.php?estado=error');
+    exit;
+}
