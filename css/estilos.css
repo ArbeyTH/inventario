@@ -1,5 +1,5 @@
 :root {
-    --azul-oscuro: #082b63;
+    --azul-oscuro: #f88603;
     --azul-principal: #1457a6;
     --azul-claro: #eaf4ff;
     --turquesa: #13a8b5;
@@ -123,6 +123,8 @@ button {
 
 button:hover {
     background: var(--azul-oscuro);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(8, 43, 99, 0.25);
 }
 
 button:focus-visible {
