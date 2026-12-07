@@ -88,7 +88,7 @@ jobs:
         run: |
           mkdir -p publicar
           cp index.php guardar.php publicar/
-          cp -r css src publicar/
+          cp -r css src config publicar/
 
       - name: Subir archivos a InfinityFree
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0

@@ -1,7 +1,7 @@
 <?php
 
 require_once __DIR__ . '/config/conexion.php';
-require_once __DIR__ . '/src/Validaciones.php';
+require_once __DIR__ . '/src/validaciones.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: index.php');
@@ -19,7 +19,6 @@ if (!is_string($nombre) || !is_string($ubicacion) || !is_string($cantidad)) {
     exit;
 }
 
-// Eliminar espacios innecesarios
 $nombre = trim($nombre);
 $ubicacion = trim($ubicacion);
 $cantidad = trim($cantidad);
@@ -61,6 +60,5 @@ $sentencia->execute([
     'cantidad' => (int) $cantidad
 ]);
 
-// Regresar al formulario
 header('Location: index.php?estado=guardado');
 exit;
