@@ -1,3 +1,4 @@
+
 name: Pruebas automatizadas - Inventario
 
 on:
@@ -95,10 +96,68 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Preparar archivos para publicar
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
           mkdir -p publicar
           cp index.php guardar.php publicar/
           cp -r css src config publicar/
+
+          php <<'PHP'
+          <?php
+
+          $host = getenv('DB_HOST');
+          $base = getenv('DB_NAME');
+          $usuario = getenv('DB_USER');
+          $contrasena = getenv('DB_PASSWORD');
+
+          foreach ([$host, $base, $usuario, $contrasena] as $valor) {
+              if ($valor === false || $valor === '') {
+                  fwrite(STDERR, "Falta una credencial de la base de datos.\n");
+                  exit(1);
+              }
+          }
+
+          $contenido = "<?php\n\n";
+          $contenido .= '$host = ' . var_export($host, true) . ";\n";
+          $contenido .= '$base = ' . var_export($base, true) . ";\n";
+          $contenido .= '$usuario = ' . var_export($usuario, true) . ";\n";
+          $contenido .= '$contrasena = ' . var_export($contrasena, true) . ";\n\n";
+          $contenido .= <<<'PHP_CONFIG'
+          try {
+
+              $conexion = new PDO(
+                  "mysql:host=$host;dbname=$base;charset=utf8mb4",
+                  $usuario,
+                  $contrasena
+              );
+
+              $conexion->setAttribute(
+                  PDO::ATTR_ERRMODE,
+                  PDO::ERRMODE_EXCEPTION
+              );
+
+              $conexion->setAttribute(
+                  PDO::ATTR_DEFAULT_FETCH_MODE,
+                  PDO::FETCH_ASSOC
+              );
+
+          } catch (PDOException $e) {
+
+              error_log($e->getMessage());
+              die('Error de conexión con la base de datos.');
+
+          }
+
+          PHP_CONFIG;
+
+          file_put_contents('publicar/config/conexion.php', $contenido);
+          PHP
+
+          php -l publicar/config/conexion.php
 
       - name: Subir archivos a InfinityFree
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
