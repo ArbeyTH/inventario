@@ -1,8 +1,10 @@
+
 CREATE TABLE `productos` (
     `id` INT(10) UNSIGNED NOT NULL AUTO_INCREMENT,
-    `nombre` VARCHAR(50) NOT NULL,
-    `ubicacion` VARCHAR(20) NOT NULL,
+    `nombre` VARCHAR(60) NOT NULL,
+    `ubicacion` VARCHAR(20) NOT NULL DEFAULT '',
     `cantidad` INT(11) NOT NULL,
+    `precio` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     `fecharegistro` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB

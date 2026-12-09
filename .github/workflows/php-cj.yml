@@ -4,8 +4,7 @@ name: Pruebas automatizadas - Inventario
 on:
   push:
     branches:
-      - main
-      - master
+      - '**'
 
   pull_request:
     branches:

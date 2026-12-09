@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . '/../src/validaciones.php';
@@ -25,22 +26,27 @@ try {
     $nombre = 'Prueba';
     $ubicacion = 'Bodega';
     $cantidad = 5;
+    $precio = '25.50';
 
     if (
         validarNombreProducto($nombre)
         && validarUbicacion($ubicacion)
         && validarCantidadProducto($cantidad)
+        && validarPrecio($precio)
     ) {
 
         $consulta = $conexion->prepare(
-            'INSERT INTO productos (nombre, ubicacion, cantidad)
-             VALUES (:nombre, :ubicacion, :cantidad)'
+            'INSERT INTO productos
+            (nombre, ubicacion, cantidad, precio)
+            VALUES
+            (:nombre, :ubicacion, :cantidad, :precio)'
         );
 
         $consulta->execute([
             ':nombre' => $nombre,
             ':ubicacion' => $ubicacion,
-            ':cantidad' => $cantidad
+            ':cantidad' => $cantidad,
+            ':precio' => $precio
         ]);
 
         $id = $conexion->lastInsertId();
@@ -49,7 +55,7 @@ try {
             . PHP_EOL;
 
         $consulta = $conexion->prepare(
-            'SELECT nombre, ubicacion, cantidad
+            'SELECT nombre, ubicacion, cantidad, precio
              FROM productos
              WHERE id = :id'
         );
@@ -63,9 +69,10 @@ try {
             && $producto['nombre'] === $nombre
             && $producto['ubicacion'] === $ubicacion
             && (int) $producto['cantidad'] === $cantidad
+            && (string) $producto['precio'] === $precio
         ) {
 
-            echo "CORRECTO: nombre, ubicación y cantidad coinciden."
+            echo "CORRECTO: nombre, ubicación, cantidad y precio coinciden."
                 . PHP_EOL;
 
         } else {
@@ -94,6 +101,7 @@ try {
     $nombreInvalido = 'Producto';
     $ubicacionInvalida = 'Casa';
     $cantidadInvalida = 5;
+    $precioInvalido = '-10';
 
     $antes = (int) $conexion->query(
         'SELECT COUNT(*) FROM productos'
@@ -102,11 +110,12 @@ try {
     $datosInvalidosRechazados =
         validarNombreProducto($nombreInvalido)
         && !validarUbicacion($ubicacionInvalida)
-        && validarCantidadProducto($cantidadInvalida);
+        && validarCantidadProducto($cantidadInvalida)
+        && !validarPrecio($precioInvalido);
 
     if ($datosInvalidosRechazados) {
 
-        echo "CORRECTO: ubicación inválida rechazada."
+        echo "CORRECTO: ubicación y precio inválidos rechazados."
             . PHP_EOL;
 
     } else {

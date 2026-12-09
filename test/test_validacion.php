@@ -1,7 +1,9 @@
+
 <?php
 
 require_once __DIR__ . '/../src/validaciones.php';
 
+// Casos de prueba para nombre
 $casosNombre = [
     ["Teclado", true],
     ["", false],
@@ -9,6 +11,7 @@ $casosNombre = [
     ["Mouse", true],
 ];
 
+// Casos de prueba para cantidad
 $casosCantidad = [
     [10, true],
     [0, true],
@@ -16,6 +19,7 @@ $casosCantidad = [
     ["abc", false],
 ];
 
+// Casos de prueba para ubicación
 $casosUbicacion = [
     ["Bodega", true],
     ["Local 123", true],
@@ -24,22 +28,32 @@ $casosUbicacion = [
     ["     ", false],
 ];
 
+// Casos de prueba para precio
+$casosPrecio = [
+    ["25.50", true],
+    ["0", true],
+    ["100", true],
+    ["-5", false],
+    ["12.999", false],
+];
+
 $total = 0;
 $aprobadas = 0;
 $fallidas = 0;
 
-echo "RESULTADOS DE LAS PRUEBAS\n\n";
+echo "====================================\n";
+echo "RESULTADOS DE LAS PRUEBAS\n";
+echo "====================================\n";
 
 // Validación de nombre
-echo "--- Validación de Nombre ---\n";
+echo "\n--- Validación de Nombre ---\n";
 
 foreach ($casosNombre as [$entrada, $esperado]) {
 
     $total++;
-
     $obtenido = validarNombreProducto($entrada);
 
-    $etiquetaEntrada = ($entrada === '' || trim($entrada) === '')
+    $etiquetaEntrada = trim($entrada) === ''
         ? '"' . $entrada . '"'
         : $entrada;
 
@@ -58,7 +72,6 @@ echo "\n--- Validación de Cantidad ---\n";
 foreach ($casosCantidad as [$entrada, $esperado]) {
 
     $total++;
-
     $obtenido = validarCantidadProducto($entrada);
 
     $etiquetaEntrada = is_string($entrada)
@@ -80,7 +93,6 @@ echo "\n--- Validación de Ubicación ---\n";
 foreach ($casosUbicacion as [$entrada, $esperado]) {
 
     $total++;
-
     $obtenido = validarUbicacion($entrada);
 
     $etiquetaEntrada = '"' . $entrada . '"';
@@ -91,6 +103,23 @@ foreach ($casosUbicacion as [$entrada, $esperado]) {
     } else {
         $fallidas++;
         echo "$etiquetaEntrada: FALLIDO\n";
+    }
+}
+
+// Validación de precio
+echo "\n--- Validación de Precio ---\n";
+
+foreach ($casosPrecio as [$entrada, $esperado]) {
+
+    $total++;
+    $obtenido = validarPrecio($entrada);
+
+    if ($obtenido === $esperado) {
+        $aprobadas++;
+        echo "$entrada: APROBADO\n";
+    } else {
+        $fallidas++;
+        echo "$entrada: FALLIDO\n";
     }
 }
 

@@ -1,3 +1,4 @@
+
 <?php
 
 function validarNombreProducto(string $nombre): bool
@@ -34,4 +35,16 @@ function validarUbicacion(string $ubicacion): bool
     $longitud = mb_strlen($ubicacion, 'UTF-8');
 
     return $longitud >= 5 && $longitud <= 20;
+}
+
+// Validar el precio del producto
+function validarPrecio($precio): bool
+{
+    if (!is_string($precio) && !is_int($precio) && !is_float($precio)) {
+        return false;
+    }
+
+    $precio = trim((string) $precio);
+
+    return preg_match('/^\d{1,8}(\.\d{1,2})?$/', $precio) === 1;
 }
