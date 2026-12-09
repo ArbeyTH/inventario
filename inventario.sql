@@ -29,6 +29,7 @@ CREATE TABLE `productos` (
   `nombre` varchar(60) NOT NULL,
   `ubicacion` varchar(20) NOT NULL DEFAULT '',
   `cantidad` int(11) NOT NULL,
+  `precio` decimal(10,2) NOT NULL DEFAULT 0.00,
   `fecharegistro` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4
@@ -44,11 +45,11 @@ LOCK TABLES `productos` WRITE;
 /*!40000 ALTER TABLE `productos` DISABLE KEYS */;
 
 INSERT INTO `productos`
-(`id`, `nombre`, `ubicacion`, `cantidad`, `fecharegistro`)
+(`id`, `nombre`, `ubicacion`, `cantidad`, `precio`, `fecharegistro`)
 VALUES
-(1, 'Refresco', '', 10, '2026-09-13 04:12:33'),
-(2, 'galletas', '', 20, '2026-09-13 04:12:33'),
-(3, 'cereal', '', 5, '2026-09-13 04:12:33');
+(1, 'Refresco', '', 10, 0.00, '2026-09-13 04:12:33'),
+(2, 'galletas', '', 20, 0.00, '2026-09-13 04:12:33'),
+(3, 'cereal', '', 5, 0.00, '2026-09-13 04:12:33');
 
 /*!40000 ALTER TABLE `productos` ENABLE KEYS */;
 UNLOCK TABLES;

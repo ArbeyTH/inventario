@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . '/config/conexion.php';
@@ -10,6 +11,7 @@ try {
             nombre,
             ubicacion,
             cantidad,
+            precio,
             fecharegistro
         FROM productos
         ORDER BY id ASC'
@@ -70,7 +72,7 @@ $estado = $_GET['estado'] ?? '';
             <h2>Registrar producto</h2>
 
             <p class="descripcion">
-                Escriba el nombre del producto, su ubicación y cantidad.
+                Escriba el nombre, ubicación, cantidad y precio del producto.
             </p>
 
             <?php if ($estado === 'guardado'): ?>
@@ -100,6 +102,12 @@ $estado = $_GET['estado'] ?? '';
             <?php if ($estado === 'ubicacion_invalida'): ?>
                 <div class="mensaje error">
                     La ubicación debe tener entre 5 y 20 caracteres.
+                </div>
+            <?php endif; ?>
+
+            <?php if ($estado === 'precio_invalido'): ?>
+                <div class="mensaje error">
+                    El precio debe ser un número igual o mayor que cero.
                 </div>
             <?php endif; ?>
 
@@ -171,6 +179,24 @@ $estado = $_GET['estado'] ?? '';
 
                 </div>
 
+                <div class="campo">
+
+                    <label for="precio">
+                        Precio ($)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="precio"
+                        name="precio"
+                        min="0"
+                        step="0.01"
+                        placeholder="Ejemplo: 25.50"
+                        required
+                    >
+
+                </div>
+
                 <button type="submit">
                     Registrar producto
                 </button>
@@ -207,6 +233,7 @@ $estado = $_GET['estado'] ?? '';
                             <th>Producto</th>
                             <th>Ubicación</th>
                             <th>Cantidad</th>
+                            <th>Precio</th>
                             <th>Estado</th>
                             <th>Fecha</th>
                         </tr>
@@ -219,7 +246,7 @@ $estado = $_GET['estado'] ?? '';
 
                             <tr>
 
-                                <td colspan="6" class="sin-registros">
+                                <td colspan="7" class="sin-registros">
                                     No hay productos registrados.
                                 </td>
 
@@ -267,6 +294,18 @@ $estado = $_GET['estado'] ?? '';
                                             (string) $producto['cantidad'],
                                             ENT_QUOTES,
                                             'UTF-8'
+                                        );
+                                        ?>
+                                    </td>
+
+                                    <td>
+                                        $
+                                        <?php
+                                        echo number_format(
+                                            (float) $producto['precio'],
+                                            2,
+                                            '.',
+                                            ','
                                         );
                                         ?>
                                     </td>
